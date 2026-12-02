@@ -1,0 +1,24 @@
+O que falta fazer
+
+Classes que faltam (backend):
+- Missao
+- Descoberta
+- EstadoMissao (planeada, em curso, concluída)
+- SistemaColonias
+- DadosInvalidosException
+- DuplicadoException
+
+Nas classes que já existem:
+- Utilizador: autenticar() e equals()
+- Validações nos construtores e nos setters
+- Colonia: não deixar adicionar habitantes repetidos
+
+Frontend (ainda nada):
+- Main
+- Consola (leitura do teclado)
+- Menu principal (login)
+- Menus do habitante, do gestor e do administrador
+
+Outros:
+- Estatísticas (missões e descobertas por habitante, missões por gestor)
+- Gravar e carregar os dados em ficheiro

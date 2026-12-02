@@ -1,15 +1,11 @@
 package backend;
 
-/**
- * Habitante de uma colónia. É abstrata: um habitante é sempre
- * Cientista, Engenheiro ou Explorador.
- */
 public abstract class Habitante extends Utilizador {
 
     private String profissao;
-    private Colonia colonia; // definida quando o habitante é adicionado a uma colónia
+    private Colonia colonia;
 
-    public Habitante(String nome, String email, String password, String profissao) throws DadosInvalidosException {
+    public Habitante(String nome, String email, String password, String profissao) {
         super(nome, email, password);
         this.profissao = profissao;
     }
@@ -30,5 +26,7 @@ public abstract class Habitante extends Utilizador {
         this.colonia = colonia;
     }
 
-    // As estatísticas (missões e descobertas) são calculadas no SistemaColonias.
+    public String toString() {
+        return super.toString() + " - " + getTipo() + ", " + profissao;
+    }
 }

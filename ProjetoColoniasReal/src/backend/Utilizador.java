@@ -1,12 +1,6 @@
 package backend;
 
-import java.io.Serializable;
-
-/**
- * Superclasse de todos os utilizadores que fazem login no sistema:
- * habitantes, gestores de colónia e administradores.
- */
-public abstract class Utilizador implements Serializable {
+public abstract class Utilizador {
 
     private static int proximoId = 1;
 
@@ -15,8 +9,7 @@ public abstract class Utilizador implements Serializable {
     protected String email;
     protected String password;
 
-    public Utilizador(String nome, String email, String password) throws DadosInvalidosException {
-        // TODO: validar que nenhum campo está vazio e que o email tem @
+    public Utilizador(String nome, String email, String password) {
         this.id = proximoId++;
         this.nome = nome;
         this.email = email;
@@ -35,43 +28,21 @@ public abstract class Utilizador implements Serializable {
         return email;
     }
 
-    public void setNome(String nome) throws DadosInvalidosException {
-        // TODO: validar antes de alterar
+    public void setNome(String nome) {
         this.nome = nome;
     }
 
-    public void setEmail(String email) throws DadosInvalidosException {
-        // TODO: validar antes de alterar
+    public void setEmail(String email) {
         this.email = email;
     }
 
-    public void setPassword(String password) throws DadosInvalidosException {
-        // TODO: validar antes de alterar
+    public void setPassword(String password) {
         this.password = password;
     }
 
-    public boolean autenticar(String email, String password) {
-        // TODO: devolver true se o email e a password coincidirem
-        return false;
-    }
-
-    /** Cada subclasse diz o seu tipo: "Cientista", "Gestor", etc. */
     public abstract String getTipo();
 
-    /** Usar depois de carregar o ficheiro, para não repetir ids. */
-    public static void atualizarProximoId(int maiorIdExistente) {
-        // TODO
-    }
-
-    @Override
     public String toString() {
-        // TODO
-        return super.toString();
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        // TODO: dois utilizadores são iguais se tiverem o mesmo email
-        return super.equals(obj);
+        return id + " - " + nome + " (" + email + ")";
     }
 }

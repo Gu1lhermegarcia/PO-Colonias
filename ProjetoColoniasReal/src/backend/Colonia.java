@@ -1,9 +1,8 @@
 package backend;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Colonia implements Serializable {
+public class Colonia {
 
     private static int proximoId = 1;
 
@@ -12,8 +11,7 @@ public class Colonia implements Serializable {
     private String planeta;
     private ArrayList<Habitante> habitantes;
 
-    public Colonia(String nome, String planeta) throws DadosInvalidosException {
-        // TODO: validar os campos
+    public Colonia(String nome, String planeta) {
         this.id = proximoId++;
         this.nome = nome;
         this.planeta = planeta;
@@ -36,28 +34,17 @@ public class Colonia implements Serializable {
         return habitantes;
     }
 
-    public void adicionarHabitante(Habitante h) throws DuplicadoException {
-        // TODO: adicionar à lista (sem repetir) e fazer h.setColonia(this)
+    public void adicionarHabitante(Habitante h) {
+        habitantes.add(h);
+        h.setColonia(this);
     }
 
     public void removerHabitante(Habitante h) {
-        // TODO
+        habitantes.remove(h);
+        h.setColonia(null);
     }
 
-    /** Usar depois de carregar o ficheiro, para não repetir ids. */
-    public static void atualizarProximoId(int maiorIdExistente) {
-        // TODO
-    }
-
-    @Override
     public String toString() {
-        // TODO
-        return super.toString();
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        // TODO: iguais se tiverem o mesmo nome e planeta
-        return super.equals(obj);
+        return id + " - " + nome + " (" + planeta + "), " + habitantes.size() + " habitantes";
     }
 }
