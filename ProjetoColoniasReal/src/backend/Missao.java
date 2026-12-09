@@ -50,11 +50,18 @@ public class Missao {
         equipa.add(h);
     }
 
+    public enum EstadoMissao{
+        PLANEADA,
+        EM_CURSO,
+        CONCLUIDA
+    }
+
+
     /*
      * O QUE FALTA NESTA CLASSE:
      *
      * - Criar o enum EstadoMissao (PLANEADA, EM_CURSO, CONCLUIDA) num ficheiro
-     *   proprio e usar aqui em vez da String estado
+     *   proprio e usar aqui em vez da String estado (PARCIAL CONCLUIDO - FALTA SUBSTITUIR DURANTE O CODIGO estado POR estadMissao Estado)
      *
      * - removerParticipante(Habitante h)
      *
