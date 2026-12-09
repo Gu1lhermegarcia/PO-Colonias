@@ -14,7 +14,7 @@ Nas classes que já existem:
 - Colonia: não deixar adicionar habitantes repetidos
 
 Frontend (ainda nada):
-- Main
+- Main (parcialmente feita)
 - Consola (leitura do teclado)
 - Menu principal (login)
 - Menus do habitante, do gestor e do administrador
