@@ -19,10 +19,13 @@ Frontend:
 
 Outros:
 - Estatísticas (missões e descobertas por habitante, missões por gestor)
-- Gravar e carregar os dados em ficheiro
+- Gravar os dados em ficheiro e carregá-los antes da verificação no Main
 
-O que foi feito (16/12)
+O que foi feito 
 
+- DadosTeste no backend com 3 colónias, 6 habitantes, 2 gestores e 1 administrador
+- 3 missões de exemplo com equipa, uma em cada estado
+- O Main só carrega os exemplos se as listas de colónias, utilizadores e missões estiverem todas vazias
 - EstadoMissao com os estados PLANEADA, EM_CURSO e CONCLUIDA
 - Missao: validar designação, objetivo e gestor
 - Adicionar e remover participantes sem repetir habitantes na equipa

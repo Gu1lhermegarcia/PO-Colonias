@@ -13,7 +13,10 @@ public class Main {
     static ArrayList<Missao> missoes = new ArrayList<>();
 
     public static void main(String[] args) {
-        dadosTeste();
+        if (colonias.isEmpty() && utilizadores.isEmpty() && missoes.isEmpty()) {
+            DadosTeste.carregar(colonias, utilizadores, missoes);
+            System.out.println("Dados de exemplo carregados.");
+        }
 
         int op;
         do {
@@ -43,27 +46,6 @@ public class Main {
                 default: System.out.println("Opcao invalida");
             }
         } while (op != 0);
-    }
-
-    // alguns dados para nao comecar vazio
-    static void dadosTeste() {
-        Colonia c1 = new Colonia("Base Ares", "Marte");
-        Colonia c2 = new Colonia("Nova Lisboa", "Europa");
-        colonias.add(c1);
-        colonias.add(c2);
-
-        Cientista ana = new Cientista("Ana Silva", "ana@colonia.pt", "123", "Biologa", "Astrobiologia");
-        Engenheiro rui = new Engenheiro("Rui Costa", "rui@colonia.pt", "123", "Engenheiro", "Mecanica");
-        Explorador joao = new Explorador("Joao Dias", "joao@colonia.pt", "123", "Piloto");
-        utilizadores.add(ana);
-        utilizadores.add(rui);
-        utilizadores.add(joao);
-        utilizadores.add(new GestorColonia("Marta Lopes", "marta@colonia.pt", "123"));
-        utilizadores.add(new Administrador("Admin", "admin@colonia.pt", "admin"));
-
-        c1.adicionarHabitante(ana);
-        c1.adicionarHabitante(rui);
-        c2.adicionarHabitante(joao);
     }
 
     static void listarColonias() {
