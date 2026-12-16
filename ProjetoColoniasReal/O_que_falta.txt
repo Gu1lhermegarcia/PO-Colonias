@@ -1,20 +1,18 @@
 O que falta fazer
 
 Classes que faltam (backend):
-- Missao (PARCIALEMNTE FEITO)
 - Descoberta
-- EstadoMissao (planeada, em curso, concluída)
 - SistemaColonias
 - DadosInvalidosException
 - DuplicadoException
 
 Nas classes que já existem:
 - Utilizador: autenticar() e equals()
-- Validações nos construtores e nos setters
+- Validações nos construtores e nos setters das restantes classes
 - Colonia: não deixar adicionar habitantes repetidos
+- Associar as missões à colónia e contar as concluídas
 
-Frontend (ainda nada):
-- Main (parcialmente feita)
+Frontend:
 - Consola (leitura do teclado)
 - Menu principal (login)
 - Menus do habitante, do gestor e do administrador
@@ -22,3 +20,13 @@ Frontend (ainda nada):
 Outros:
 - Estatísticas (missões e descobertas por habitante, missões por gestor)
 - Gravar e carregar os dados em ficheiro
+
+O que foi feito (16/12)
+
+- EstadoMissao com os estados PLANEADA, EM_CURSO e CONCLUIDA
+- Missao: validar designação, objetivo e gestor
+- Adicionar e remover participantes sem repetir habitantes na equipa
+- Iniciar e concluir por ordem. Depois de concluída a equipa fica fechada
+- Menu 8: criar e listar missões, gerir a equipa e mudar o estado
+- Ver as missões em que um habitante participa
+- Testados o menu, dados inválidos, participantes repetidos e mudanças de estado

@@ -11,15 +11,18 @@ public class Missao {
     private String objetivo;
     private ArrayList<Habitante> equipa;
     private GestorColonia gestor;
-    private String estado; // FALTA: trocar por enum EstadoMissao
+    private EstadoMissao estado;
 
     public Missao(String designacao, String objetivo, GestorColonia gestor) {
+        if (gestor == null) {
+            throw new IllegalArgumentException("Falta o gestor");
+        }
+        setDesignacao(designacao);
+        setObjetivo(objetivo);
         this.id = proximoId++;
-        this.designacao = designacao;
-        this.objetivo = objetivo;
         this.gestor = gestor;
         this.equipa = new ArrayList<>();
-        this.estado = "Planeada";
+        this.estado = EstadoMissao.PLANEADA;
     }
 
     public int getId() {
@@ -30,8 +33,22 @@ public class Missao {
         return designacao;
     }
 
+    public void setDesignacao(String designacao) {
+        if (designacao == null || designacao.trim().isEmpty()) {
+            throw new IllegalArgumentException("Designacao invalida");
+        }
+        this.designacao = designacao.trim();
+    }
+
     public String getObjetivo() {
         return objetivo;
+    }
+
+    public void setObjetivo(String objetivo) {
+        if (objetivo == null || objetivo.trim().isEmpty()) {
+            throw new IllegalArgumentException("Objetivo invalido");
+        }
+        this.objetivo = objetivo.trim();
     }
 
     public GestorColonia getGestor() {
@@ -39,49 +56,49 @@ public class Missao {
     }
 
     public ArrayList<Habitante> getEquipa() {
-        return equipa;
+        return new ArrayList<>(equipa);
     }
 
-    public String getEstado() {
+    public EstadoMissao getEstado() {
         return estado;
     }
 
-    public void adicionarParticipante(Habitante h) {
-        equipa.add(h);
+    public boolean participa(Habitante h) {
+        return equipa.contains(h);
     }
 
-    public enum EstadoMissao{
-        PLANEADA,
-        EM_CURSO,
-        CONCLUIDA
+    public boolean adicionarParticipante(Habitante h) {
+        if (estado == EstadoMissao.CONCLUIDA || h == null || participa(h)) {
+            return false;
+        }
+        return equipa.add(h);
     }
 
+    public boolean removerParticipante(Habitante h) {
+        if (estado == EstadoMissao.CONCLUIDA) {
+            return false;
+        }
+        return equipa.remove(h);
+    }
 
-    /*
-     * O QUE FALTA NESTA CLASSE:
-     *
-     * - Criar o enum EstadoMissao (PLANEADA, EM_CURSO, CONCLUIDA) num ficheiro
-     *   proprio e usar aqui em vez da String estado (PARCIAL CONCLUIDO - FALTA SUBSTITUIR DURANTE O CODIGO estado POR estadMissao Estado)
-     *
-     * - removerParticipante(Habitante h)
-     *
-     * - adicionarParticipante: nao deixar meter o mesmo habitante duas vezes
-     *   e nao deixar mexer na equipa se a missao ja estiver concluida
-     *
-     * - Metodos para mudar o estado: iniciar() e concluir()
-     *   (so pode ir de planeada -> em curso -> concluida, nao pode voltar atras)
-     *
-     * - Validar no construtor: designacao e objetivo nao podem ser vazios,
-     *   gestor nao pode ser null
-     *
-     * - Setters para designacao e objetivo (o gestor tem de poder editar a missao)
-     *
-     * - toString() para mostrar a missao no menu
-     *
-     * - Saber se um habitante participa: participa(Habitante h)
-     *   (vai ser preciso para "ver as missoes em que participa" e estatisticas)
-     *
-     * - Pensar: a missao pertence a uma colonia? Se sim, falta o atributo
-     *   Colonia aqui (a Colonia tem de contar as missoes concluidas)
-     */
+    public boolean iniciar() {
+        if (estado != EstadoMissao.PLANEADA) {
+            return false;
+        }
+        estado = EstadoMissao.EM_CURSO;
+        return true;
+    }
+
+    public boolean concluir() {
+        if (estado != EstadoMissao.EM_CURSO) {
+            return false;
+        }
+        estado = EstadoMissao.CONCLUIDA;
+        return true;
+    }
+
+    public String toString() {
+        return id + " - " + designacao + " | " + estado + " | Gestor: " + gestor.getNome()
+                + " | Participantes: " + equipa.size();
+    }
 }
