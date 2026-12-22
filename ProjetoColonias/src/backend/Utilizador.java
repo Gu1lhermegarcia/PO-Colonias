@@ -1,33 +1,48 @@
 package backend;
 
 public abstract class Utilizador {
-    private final int id;
-    private final String nome;
-    private final String email;
-    private final Credencial credencial;
 
-    Utilizador(int id, String nome, String email, Credencial credencial) {
-        this.id = id;
-        this.nome = Validacao.texto(nome, "nome completo");
-        this.email = Validacao.email(email);
-        this.credencial = credencial;
+    private static int proximoId = 1;
+
+    protected int id;
+    protected String nome;
+    protected String email;
+    protected String password;
+
+    public Utilizador(String nome, String email, String password) {
+        this.id = proximoId++;
+        this.nome = nome;
+        this.email = email;
+        this.password = password;
     }
 
-    public final int getId() {
+    public int getId() {
         return id;
     }
 
-    public final String getNome() {
+    public String getNome() {
         return nome;
     }
 
-    public final String getEmail() {
+    public String getEmail() {
         return email;
     }
 
-    final Credencial credencial() {
-        return credencial;
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
-    public abstract String getFuncao();
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public abstract String getTipo();
+
+    public String toString() {
+        return id + " - " + nome + " (" + email + ")";
+    }
 }

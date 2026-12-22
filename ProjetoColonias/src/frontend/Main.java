@@ -1,248 +1,314 @@
 package frontend;
 
-import backend.Administrador;
-import backend.Colonia;
-import backend.GestorColonia;
-import backend.Habitante;
-import backend.MembroColonia;
-import backend.Profissao;
-import backend.SistemaColonias;
-import backend.Utilizador;
-import java.io.EOFException;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.List;
+import java.util.ArrayList;
+import java.util.Scanner;
 
-public final class Main {
-    private final Entrada entrada = new Entrada();
-    private final SistemaColonias sistema = new SistemaColonias(Path.of("dados", "colonias.dat"));
+import backend.*;
+
+public class Main {
+
+    static Scanner sc = new Scanner(System.in);
+    static ArrayList<Colonia> colonias = new ArrayList<>();
+    static ArrayList<Utilizador> utilizadores = new ArrayList<>();
+    static ArrayList<Missao> missoes = new ArrayList<>();
 
     public static void main(String[] args) {
-        try {
-            new Main().executar();
-        } catch (EOFException fim) {
-            System.out.println("\nSessão terminada.");
-        } catch (IOException erro) {
-            System.err.println("Não foi possível aceder aos dados. " + erro.getMessage());
-            System.exit(1);
+        if (colonias.isEmpty() && utilizadores.isEmpty() && missoes.isEmpty()) {
+            DadosTeste.carregar(colonias, utilizadores, missoes);
+            System.out.println("Dados de exemplo carregados.");
         }
-    }
 
-    private void executar() throws IOException {
-        System.out.println("Gestão de colónias espaciais");
-        while (sistema.precisaDeAdministrador()) {
-            try {
-                System.out.println("\nPrimeira utilização — crie a conta de administrador.");
-                String nome = entrada.texto("Nome completo: ");
-                String email = entrada.texto("Email: ");
-                char[] passe = entrada.palavraPasse();
-                try {
-                    sistema.criarAdministradorInicial(nome, email, passe);
-                } finally {
-                    Arrays.fill(passe, '\0');
-                }
-                System.out.println("Administrador criado.");
-            } catch (IllegalArgumentException | IllegalStateException erro) {
-                System.out.println(erro.getMessage());
+        int op;
+        do {
+            System.out.println();
+            System.out.println("===== MENU =====");
+            System.out.println("1 - Listar colonias");
+            System.out.println("2 - Listar utilizadores");
+            System.out.println("3 - Criar colonia");
+            System.out.println("4 - Criar habitante");
+            System.out.println("5 - Adicionar habitante a colonia");
+            System.out.println("6 - Remover habitante da colonia");
+            System.out.println("7 - Ver habitantes de uma colonia");
+            System.out.println("8 - Missoes");
+            System.out.println("0 - Sair");
+            op = lerInt("Opcao: ");
+
+            switch (op) {
+                case 1: listarColonias(); break;
+                case 2: listarUtilizadores(); break;
+                case 3: criarColonia(); break;
+                case 4: criarHabitante(); break;
+                case 5: adicionarHabitante(); break;
+                case 6: removerHabitante(); break;
+                case 7: verHabitantes(); break;
+                case 8: menuMissoes(); break;
+                case 0: System.out.println("Adeus"); break;
+                default: System.out.println("Opcao invalida");
             }
-        }
-        while (true) {
-            Utilizador atual = sistema.getUtilizadorAtual();
-            try {
-                if (atual == null) {
-                    System.out.println("\n1 - Iniciar sessão\n0 - Sair");
-                    switch (entrada.numero("Opção: ")) {
-                        case 0 -> { return; }
-                        case 1 -> iniciarSessao();
-                        default -> opcaoInvalida();
-                    }
-                } else if (atual instanceof Administrador) {
-                    menuAdministrador();
-                } else if (atual instanceof Habitante habitante) {
-                    menuHabitante(habitante);
-                } else if (atual instanceof GestorColonia gestor) {
-                    menuGestor(gestor);
-                }
-            } catch (IllegalArgumentException | IllegalStateException erro) {
-                System.out.println(erro.getMessage());
-            } catch (EOFException fim) {
-                throw fim;
-            } catch (IOException erro) {
-                System.out.println("Operação interrompida. " + erro.getMessage());
-            }
-        }
+        } while (op != 0);
     }
 
-    private void iniciarSessao() throws IOException {
-        String email = entrada.texto("Email: ");
-        char[] passe = entrada.palavraPasse();
-        try {
-            Utilizador atual = sistema.autenticar(email, passe);
-            System.out.printf("Sessão iniciada por %s (%s).%n", atual.getNome(), atual.getFuncao());
-        } finally {
-            Arrays.fill(passe, '\0');
-        }
-    }
-
-    private void menuAdministrador() throws IOException {
-        System.out.println("""
-
-                Administrador
-                1 - Listar colónias
-                2 - Criar colónia
-                3 - Editar colónia
-                4 - Remover colónia
-                5 - Consultar membros de uma colónia
-                6 - Adicionar habitante
-                7 - Adicionar gestor
-                8 - Remover habitante ou gestor
-                0 - Terminar sessão""");
-        switch (entrada.numero("Opção: ")) {
-            case 0 -> sistema.terminarSessao();
-            case 1 -> mostrarColonias();
-            case 2 -> {
-                Colonia colonia = sistema.criarColonia(entrada.texto("Nome da colónia: "), entrada.texto("Planeta: "));
-                System.out.println("Colónia criada com o ID " + colonia.id() + ".");
-            }
-            case 3 -> editarColonia();
-            case 4 -> removerColonia();
-            case 5 -> mostrarMembros(escolherColonia());
-            case 6 -> adicionarMembro(true);
-            case 7 -> adicionarMembro(false);
-            case 8 -> removerMembro();
-            default -> opcaoInvalida();
-        }
-    }
-
-    private List<Colonia> mostrarColonias() throws IOException {
-        List<Colonia> colonias = sistema.listarColonias();
+    static void listarColonias() {
         if (colonias.isEmpty()) {
-            System.out.println("Ainda não há colónias.");
-        }
-        for (Colonia colonia : colonias) {
-            System.out.printf("#%d  %s — %s%n", colonia.id(), colonia.nome(), colonia.planeta());
-        }
-        return colonias;
-    }
-
-    private Colonia escolherColonia() throws IOException {
-        if (mostrarColonias().isEmpty()) {
-            throw new IllegalStateException("Crie primeiro uma colónia.");
-        }
-        return sistema.consultarColonia(entrada.numero("ID da colónia: "));
-    }
-
-    private void editarColonia() throws IOException {
-        Colonia colonia = escolherColonia();
-        System.out.println("Prima Enter para manter o valor apresentado.");
-        String nome = entrada.editar("Nome da colónia", colonia.nome());
-        String planeta = entrada.editar("Planeta", colonia.planeta());
-        sistema.editarColonia(colonia.id(), nome, planeta);
-        System.out.println("Colónia atualizada.");
-    }
-
-    private void removerColonia() throws IOException {
-        Colonia colonia = escolherColonia();
-        if (entrada.confirmaRemocao(colonia.nome())) {
-            sistema.removerColonia(colonia.id());
-            System.out.println("Colónia removida.");
-        }
-    }
-
-    private List<MembroColonia> mostrarMembros(Colonia colonia) throws IOException {
-        List<MembroColonia> membros = sistema.listarMembros(colonia.id());
-        System.out.printf("Membros de %s (%s)%n", colonia.nome(), colonia.planeta());
-        if (membros.isEmpty()) {
-            System.out.println("Ainda não há membros nesta colónia.");
-        }
-        for (MembroColonia membro : membros) {
-            System.out.printf("#%d  %s — %s — %s%n", membro.getId(), membro.getNome(), membro.getFuncao(), membro.getEmail());
-        }
-        return membros;
-    }
-
-    private Profissao escolherProfissao() throws IOException {
-        Profissao[] profissoes = Profissao.values();
-        for (int i = 0; i < profissoes.length; i++) {
-            System.out.printf("%d - %s%n", i + 1, profissoes[i]);
-        }
-        int escolha = entrada.numero("Profissão: ");
-        if (escolha < 1 || escolha > profissoes.length) {
-            throw new IllegalArgumentException("Profissão inválida.");
-        }
-        return profissoes[escolha - 1];
-    }
-
-    private void adicionarMembro(boolean habitante) throws IOException {
-        Colonia colonia = escolherColonia();
-        String nome = entrada.texto("Nome completo: ");
-        String email = entrada.texto(habitante ? "Email institucional: " : "Email: ");
-        Profissao profissao = habitante ? escolherProfissao() : null;
-        String especializacao = "";
-        if (profissao != null && profissao.getCampoEspecializacao() != null) {
-            especializacao = entrada.texto(profissao.getCampoEspecializacao() + ": ");
-        }
-        char[] passe = entrada.palavraPasse();
-        try {
-            MembroColonia membro = habitante
-                    ? sistema.adicionarHabitante(colonia.id(), nome, email, passe, profissao, especializacao)
-                    : sistema.adicionarGestor(colonia.id(), nome, email, passe);
-            System.out.printf("%s adicionado com o ID %d.%n", membro.getFuncao(), membro.getId());
-        } finally {
-            Arrays.fill(passe, '\0');
-        }
-    }
-
-    private void removerMembro() throws IOException {
-        List<MembroColonia> membros = mostrarMembros(escolherColonia());
-        if (membros.isEmpty()) {
+            System.out.println("Nao ha colonias");
             return;
         }
-        int id = entrada.numero("ID do membro a remover: ");
-        MembroColonia membro = membros.stream().filter(m -> m.getId() == id).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Esse ID não pertence a um membro desta colónia."));
-        if (entrada.confirmaRemocao(membro.getNome())) {
-            sistema.removerMembro(id);
-            System.out.println("Membro removido.");
+        for (Colonia c : colonias) {
+            System.out.println(c);
         }
     }
 
-    private void menuHabitante(Habitante habitante) throws IOException {
-        System.out.println("\nHabitante\n1 - Ver os meus dados\n2 - Editar os meus dados\n0 - Terminar sessão");
-        switch (entrada.numero("Opção: ")) {
-            case 0 -> sistema.terminarSessao();
-            case 1 -> {
-                Colonia colonia = sistema.consultarColonia(habitante.getIdColonia());
-                System.out.printf("ID: %d%nNome: %s%nEmail: %s%nColónia: %s (%s)%nProfissão: %s%n",
-                        habitante.getId(), habitante.getNome(), habitante.getEmail(),
-                        colonia.nome(), colonia.planeta(), habitante.getProfissao());
-                String campo = habitante.getProfissao().getCampoEspecializacao();
-                if (campo != null) {
-                    System.out.println(campo + ": " + habitante.getEspecializacao());
+    static void listarUtilizadores() {
+        for (Utilizador u : utilizadores) {
+            System.out.println(u.getTipo() + " | " + u);
+        }
+    }
+
+    static void criarColonia() {
+        String nome = lerTexto("Nome: ");
+        String planeta = lerTexto("Planeta: ");
+        Colonia c = new Colonia(nome, planeta);
+        colonias.add(c);
+        System.out.println("Criada: " + c);
+    }
+
+    static void criarHabitante() {
+        System.out.println("1 - Cientista  2 - Engenheiro  3 - Explorador");
+        int tipo = lerInt("Tipo: ");
+        if (tipo < 1 || tipo > 3) {
+            System.out.println("Tipo invalido");
+            return;
+        }
+        String nome = lerTexto("Nome: ");
+        String email = lerTexto("Email: ");
+        String pass = lerTexto("Password: ");
+        String prof = lerTexto("Profissao: ");
+
+        Habitante h;
+        if (tipo == 1) {
+            h = new Cientista(nome, email, pass, prof, lerTexto("Area cientifica: "));
+        } else if (tipo == 2) {
+            h = new Engenheiro(nome, email, pass, prof, lerTexto("Especialidade: "));
+        } else {
+            h = new Explorador(nome, email, pass, prof);
+        }
+        utilizadores.add(h);
+        System.out.println("Criado: " + h);
+    }
+
+    static void adicionarHabitante() {
+        Colonia c = escolherColonia();
+        if (c == null) return;
+        Habitante h = escolherHabitante();
+        if (h == null) return;
+
+        // se ja estava noutra colonia, tira de la primeiro
+        if (h.getColonia() != null) {
+            h.getColonia().removerHabitante(h);
+        }
+        c.adicionarHabitante(h);
+        System.out.println(h.getNome() + " adicionado a " + c.getNome());
+    }
+
+    static void removerHabitante() {
+        Colonia c = escolherColonia();
+        if (c == null) return;
+        if (c.getHabitantes().isEmpty()) {
+            System.out.println("Esta colonia nao tem habitantes");
+            return;
+        }
+        for (Habitante h : c.getHabitantes()) {
+            System.out.println(h);
+        }
+        int id = lerInt("ID do habitante: ");
+        Habitante escolhido = null;
+        for (Habitante h : c.getHabitantes()) {
+            if (h.getId() == id) {
+                escolhido = h;
+            }
+        }
+        if (escolhido == null) {
+            System.out.println("Nao existe nesta colonia");
+        } else {
+            c.removerHabitante(escolhido);
+            System.out.println("Removido");
+        }
+    }
+
+    static void verHabitantes() {
+        Colonia c = escolherColonia();
+        if (c == null) return;
+        if (c.getHabitantes().isEmpty()) {
+            System.out.println("Sem habitantes");
+        }
+        for (Habitante h : c.getHabitantes()) {
+            System.out.println(h);
+        }
+    }
+
+    static void menuMissoes() {
+        int op;
+        do {
+            System.out.println("\n===== MISSOES =====");
+            System.out.println("1 - Criar missao");
+            System.out.println("2 - Listar missoes");
+            System.out.println("3 - Adicionar participante");
+            System.out.println("4 - Remover participante");
+            System.out.println("5 - Iniciar missao");
+            System.out.println("6 - Concluir missao");
+            System.out.println("7 - Ver missoes de um habitante");
+            System.out.println("0 - Voltar");
+            op = lerInt("Opcao: ");
+
+            switch (op) {
+                case 1: criarMissao(); break;
+                case 2: listarMissoes(); break;
+                case 3: alterarEquipa(true); break;
+                case 4: alterarEquipa(false); break;
+                case 5: iniciarMissao(); break;
+                case 6: concluirMissao(); break;
+                case 7: verMissoesHabitante(); break;
+                case 0: break;
+                default: System.out.println("Opcao invalida");
+            }
+        } while (op != 0);
+    }
+
+    static void criarMissao() {
+        for (Utilizador u : utilizadores) {
+            if (u instanceof GestorColonia) {
+                System.out.println(u);
+            }
+        }
+        int id = lerInt("ID do gestor: ");
+        for (Utilizador u : utilizadores) {
+            if (u instanceof GestorColonia && u.getId() == id) {
+                String designacao = lerTexto("Designacao: ");
+                String objetivo = lerTexto("Objetivo: ");
+                try {
+                    Missao m = new Missao(designacao, objetivo, (GestorColonia) u);
+                    missoes.add(m);
+                    System.out.println("Criada: " + m);
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
                 }
+                return;
             }
-            case 2 -> {
-                System.out.println("Prima Enter para manter o valor apresentado.");
-                String nome = entrada.editar("Nome completo", habitante.getNome());
-                String email = entrada.editar("Email institucional", habitante.getEmail());
-                sistema.editarDadosPessoais(nome, email);
-                System.out.println("Dados pessoais atualizados.");
+        }
+        System.out.println("Gestor nao encontrado");
+    }
+
+    static void listarMissoes() {
+        if (missoes.isEmpty()) {
+            System.out.println("Nao ha missoes");
+        }
+        for (Missao m : missoes) {
+            System.out.println(m);
+            System.out.println("Objetivo: " + m.getObjetivo());
+            for (Habitante h : m.getEquipa()) {
+                System.out.println("  " + h);
             }
-            default -> opcaoInvalida();
         }
     }
 
-    private void menuGestor(GestorColonia gestor) throws IOException {
-        System.out.println("\nGestor de colónia\n1 - Consultar os membros da minha colónia\n0 - Terminar sessão");
-        switch (entrada.numero("Opção: ")) {
-            case 0 -> sistema.terminarSessao();
-            case 1 -> mostrarMembros(sistema.consultarColonia(gestor.getIdColonia()));
-            default -> opcaoInvalida();
+    static Missao escolherMissao() {
+        listarMissoes();
+        if (missoes.isEmpty()) return null;
+        int id = lerInt("ID da missao: ");
+        for (Missao m : missoes) {
+            if (m.getId() == id) {
+                return m;
+            }
+        }
+        System.out.println("Missao nao encontrada");
+        return null;
+    }
+
+    static void alterarEquipa(boolean adicionar) {
+        Missao m = escolherMissao();
+        if (m == null) return;
+        if (m.getEstado() == EstadoMissao.CONCLUIDA) {
+            System.out.println("A missao ja foi concluida");
+            return;
+        }
+        Habitante h = escolherHabitante();
+        if (h == null) return;
+        if (adicionar) {
+            System.out.println(m.adicionarParticipante(h) ? "Adicionado" : "Ja participa na missao");
+        } else {
+            System.out.println(m.removerParticipante(h) ? "Removido" : "Nao participa na missao");
         }
     }
 
-    private static void opcaoInvalida() {
-        throw new IllegalArgumentException("Escolha uma das opções do menu.");
+    static void iniciarMissao() {
+        Missao m = escolherMissao();
+        if (m == null) return;
+        System.out.println(m.iniciar() ? "Missao iniciada" : "So pode iniciar uma missao planeada");
+    }
+
+    static void concluirMissao() {
+        Missao m = escolherMissao();
+        if (m == null) return;
+        System.out.println(m.concluir() ? "Missao concluida" : "So pode concluir uma missao em curso");
+    }
+
+    static void verMissoesHabitante() {
+        Habitante h = escolherHabitante();
+        if (h == null) return;
+        boolean encontrou = false;
+        for (Missao m : missoes) {
+            if (m.participa(h)) {
+                System.out.println(m);
+                encontrou = true;
+            }
+        }
+        if (!encontrou) {
+            System.out.println("Nao participa em nenhuma missao");
+        }
+    }
+
+    static Colonia escolherColonia() {
+        listarColonias();
+        int id = lerInt("ID da colonia: ");
+        for (Colonia c : colonias) {
+            if (c.getId() == id) {
+                return c;
+            }
+        }
+        System.out.println("Colonia nao encontrada");
+        return null;
+    }
+
+    static Habitante escolherHabitante() {
+        for (Utilizador u : utilizadores) {
+            if (u instanceof Habitante) {
+                System.out.println(u);
+            }
+        }
+        int id = lerInt("ID do habitante: ");
+        for (Utilizador u : utilizadores) {
+            if (u instanceof Habitante && u.getId() == id) {
+                return (Habitante) u;
+            }
+        }
+        System.out.println("Habitante nao encontrado");
+        return null;
+    }
+
+    static int lerInt(String msg) {
+        while (true) {
+            System.out.print(msg);
+            String linha = sc.nextLine();
+            try {
+                return Integer.parseInt(linha.trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Tem de ser um numero");
+            }
+        }
+    }
+
+    static String lerTexto(String msg) {
+        System.out.print(msg);
+        return sc.nextLine().trim();
     }
 }

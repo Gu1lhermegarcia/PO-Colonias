@@ -1,12 +1,12 @@
 package backend;
 
-public final class Administrador extends Utilizador {
-    Administrador(int id, String nome, String email, Credencial credencial) {
-        super(id, nome, email, credencial);
+public class Administrador extends Utilizador {
+
+    public Administrador(String nome, String email, String password) {
+        super(nome, email, password);
     }
 
-    @Override
-    public String getFuncao() {
+    public String getTipo() {
         return "Administrador";
     }
 }

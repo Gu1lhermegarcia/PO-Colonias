@@ -1,41 +1,32 @@
 package backend;
 
-public final class Habitante extends MembroColonia {
-    private final Profissao profissao;
-    private final String especializacao;
+public abstract class Habitante extends Utilizador {
 
-    Habitante(int id, String nome, String email, Credencial credencial, int idColonia,
-              Profissao profissao, String especializacao) {
-        super(id, nome, email, credencial, idColonia);
-        if (profissao == null) {
-            throw new IllegalArgumentException("Selecione uma profissão.");
-        }
+    private String profissao;
+    private Colonia colonia;
+
+    public Habitante(String nome, String email, String password, String profissao) {
+        super(nome, email, password);
         this.profissao = profissao;
-        String campo = profissao.getCampoEspecializacao();
-        if (campo != null) {
-            this.especializacao = Validacao.texto(especializacao, campo);
-        } else {
-            if (especializacao != null && !especializacao.isBlank()) {
-                throw new IllegalArgumentException("O explorador não tem especialização.");
-            }
-            this.especializacao = "";
-        }
     }
 
-    public Profissao getProfissao() {
+    public String getProfissao() {
         return profissao;
     }
 
-    public String getEspecializacao() {
-        return especializacao;
+    public void setProfissao(String profissao) {
+        this.profissao = profissao;
     }
 
-    Habitante comDadosPessoais(String nome, String email) {
-        return new Habitante(getId(), nome, email, credencial(), getIdColonia(), profissao, especializacao);
+    public Colonia getColonia() {
+        return colonia;
     }
 
-    @Override
-    public String getFuncao() {
-        return profissao.toString();
+    public void setColonia(Colonia colonia) {
+        this.colonia = colonia;
+    }
+
+    public String toString() {
+        return super.toString() + " - " + getTipo() + ", " + profissao;
     }
 }
