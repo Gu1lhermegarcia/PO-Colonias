@@ -1,8 +1,21 @@
 package backend;
 
-public abstract class Utilizador {
+import java.io.Serializable;
+
+// Os três perfis partilham a mesma sequência de identificadores.
+public abstract class Utilizador implements Serializable, Identificavel {
+    private static final long serialVersionUID = 1L;
 
     private static int proximoId = 1;
+
+    static int getProximoId() {
+        return proximoId;
+    }
+
+    static void reporProximoId(int valor) {
+        proximoId = valor;
+    }
+
 
     protected int id;
     protected String nome;
@@ -10,12 +23,13 @@ public abstract class Utilizador {
     protected String password;
 
     public Utilizador(String nome, String email, String password) {
+        setNome(nome);
+        setEmail(email);
+        setPassword(password);
         this.id = proximoId++;
-        this.nome = nome;
-        this.email = email;
-        this.password = password;
     }
 
+    @Override
     public int getId() {
         return id;
     }
@@ -28,16 +42,33 @@ public abstract class Utilizador {
         return email;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    // Rejeita campos vazios, mesmo quando contêm apenas espaços.
+    protected static String textoObrigatorio(String texto, String campo) {
+        if (texto == null || texto.trim().isEmpty()) {
+            throw new IllegalArgumentException(campo + " obrigatorio");
+        }
+        return texto.trim();
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public final void setNome(String nome) {
+        this.nome = textoObrigatorio(nome, "Nome");
     }
 
-    public void setPassword(String password) {
+    public final void setEmail(String email) {
+        String valor = textoObrigatorio(email, "Email");
+        if (!valor.matches("[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+")) {
+            throw new IllegalArgumentException("Email invalido");
+        }
+        this.email = valor;
+    }
+
+    public final void setPassword(String password) {
+        textoObrigatorio(password, "Password");
         this.password = password;
+    }
+
+    public boolean autenticar(String email, String password) {
+        return this.email.equalsIgnoreCase(email) && this.password.equals(password);
     }
 
     public abstract String getTipo();
